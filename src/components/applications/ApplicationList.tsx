@@ -1,6 +1,7 @@
 "use client";
 
 import { Application, Company } from "@prisma/client";
+import Link from "next/link";
 import {
   Table,
   TableBody,
@@ -95,19 +96,21 @@ export function ApplicationsList({ applications }: { applications: ApplicationWi
       </TableHeader>
       <TableBody>
         {applications.map((app) => (
-          <TableRow key={app.id}>
-            <TableCell className="font-medium">{app.jobTitle}</TableCell>
-            <TableCell>{app.company.name}</TableCell>
-            <TableCell>
-              <Badge className={statusColors[app.currentStatus] || "bg-gray-500"}>
-                {statusLabels[app.currentStatus] || app.currentStatus}
-              </Badge>
-            </TableCell>
-            <TableCell>
-              {format(new Date(app.applicationDate), "MMM d, yyyy")}
-            </TableCell>
-            <TableCell>{app.location || "-"}</TableCell>
-          </TableRow>
+          <Link href={`/applications/${app.id}`} key={app.id}>
+            <TableRow className="cursor-pointer hover:bg-muted/50">
+              <TableCell className="font-medium">{app.jobTitle}</TableCell>
+              <TableCell>{app.company.name}</TableCell>
+              <TableCell>
+                <Badge className={statusColors[app.currentStatus] || "bg-gray-500"}>
+                  {statusLabels[app.currentStatus] || app.currentStatus}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                {format(new Date(app.applicationDate), "MMM d, yyyy")}
+              </TableCell>
+              <TableCell>{app.location || "-"}</TableCell>
+            </TableRow>
+          </Link>
         ))}
       </TableBody>
     </Table>

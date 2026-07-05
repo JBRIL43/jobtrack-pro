@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import Link from "next/link";
-import { ApplicationsList } from "@/components/applications/applications-list";
+import { ApplicationsList } from "@/components/applications/ApplicationList";
 
 async function getApplications(userId: string) {
   return prisma.application.findMany({

@@ -14,7 +14,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
+} from "../ui/form";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -32,24 +32,31 @@ const formSchema = z.object({
   location: z.string().optional(),
   salaryRangeMin: z.coerce.number().optional(),
   salaryRangeMax: z.coerce.number().optional(),
-  remoteStatus: z.enum(["REMOTE", "HYBRID", "ONSITE", "UNKNOWN"]).default("UNKNOWN"),
+  remoteStatus: z.enum(["REMOTE", "HYBRID", "ONSITE", "UNKNOWN"]).optional(),
   sourcePlatform: z.string().optional(),
   notes: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
+type FormInput = z.input<typeof formSchema>;
 
 export function NewApplicationForm({ userId }: { userId: string }) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const form = useForm<FormValues>({
+  const form = useForm<FormInput, undefined, FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      remoteStatus: "UNKNOWN",
+      jobTitle: "",
+      companyName: "",
+      jobUrl: "",
+      location: "",
       salaryRangeMin: undefined,
       salaryRangeMax: undefined,
+      remoteStatus: "UNKNOWN",
+      sourcePlatform: "",
+      notes: "",
     },
   });
 
@@ -81,13 +88,13 @@ export function NewApplicationForm({ userId }: { userId: string }) {
           userId,
           companyId: company.id,
           jobTitle: data.jobTitle,
-          jobUrl: data.jobUrl,
-          location: data.location,
+          jobUrl: data.jobUrl || "",
+          location: data.location || "",
           salaryRangeMin: data.salaryRangeMin,
           salaryRangeMax: data.salaryRangeMax,
-          remoteStatus: data.remoteStatus,
-          sourcePlatform: data.sourcePlatform,
-          notes: data.notes,
+          remoteStatus: data.remoteStatus ?? "UNKNOWN",
+          sourcePlatform: data.sourcePlatform || "",
+          notes: data.notes || "",
         }),
       });
 
@@ -164,7 +171,16 @@ export function NewApplicationForm({ userId }: { userId: string }) {
               <FormItem>
                 <FormLabel>Min Salary</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="80000" {...field} />
+                  <Input 
+                    type="number" 
+                    placeholder="80000" 
+                    {...field} 
+                      value={(field.value as string | number | readonly string[] | undefined) ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      field.onChange(val === "" ? undefined : Number(val));
+                    }}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -178,7 +194,16 @@ export function NewApplicationForm({ userId }: { userId: string }) {
               <FormItem>
                 <FormLabel>Max Salary</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="120000" {...field} />
+                  <Input 
+                    type="number" 
+                    placeholder="120000" 
+                    {...field}
+                      value={(field.value as string | number | readonly string[] | undefined) ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      field.onChange(val === "" ? undefined : Number(val));
+                    }}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -206,7 +231,10 @@ export function NewApplicationForm({ userId }: { userId: string }) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Remote Status</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select
+                value={field.value ?? "UNKNOWN"}
+                onValueChange={field.onChange}
+              >
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select remote status" />
@@ -247,7 +275,7 @@ export function NewApplicationForm({ userId }: { userId: string }) {
               <FormControl>
                 <Textarea
                   placeholder="Research notes, thoughts about the role..."
-                  className="min-h-[100px]"
+                  className="min-h-25"
                   {...field}
                 />
               </FormControl>
